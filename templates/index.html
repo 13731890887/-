@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心理健康问答系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .search-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-bar h2 {
+            color: #667eea;
+            margin: 0;
+            font-size: 1.3em;
+            min-width: 120px;
+        }
+
+        .search-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .search-input-group label {
+            font-weight: 600;
+            color: #555;
+            white-space: nowrap;
+        }
+
+        .search-input-group input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .search-input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+            white-space: nowrap;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .content-panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 400px;
+        }
+
+        .panel h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .patient-info {
+            /* 继承 .panel 样式 */
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .records-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .records-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .record-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #28a745;
+        }
+
+        .record-date {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .record-content {
+            margin-bottom: 10px;
+        }
+
+        .record-content strong {
+            color: #555;
+        }
+
+        .ai-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .ai-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .ai-panel h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .ai-panel textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .ai-response {
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .docs-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .docs-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .file-upload {
+            border: 2px dashed #667eea;
+            padding: 30px;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .file-upload:hover {
+            background-color: #f8f9ff;
+        }
+
+        .doc-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-style: italic;
+        }
+
+        .error {
+            color: #dc3545;
+            background: #f8d7da;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .success {
+            color: #155724;
+            background: #d4edda;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 1200px) {
+            .content-panels {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .search-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-input-group {
+                min-width: auto;
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .content-panels {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>心理健康问答系统</h1>
+            <p>专为心理健康接线员设计的智能辅助系统</p>
+        </div>
+
+        <div class="main-content">
+            <!-- 搜索横栏 -->
+            <div class="search-bar">
+                <h2>患者搜索</h2>
+                <div class="search-input-group">
+                    <label for="phoneNumber">手机号码:</label>
+                    <input type="tel" id="phoneNumber" placeholder="请输入患者手机号码" oninput="syncPhoneNumber()">
+                </div>
+                <button class="search-btn" onclick="searchCaller()">搜索患者</button>
+                <div id="search-loading" class="loading">正在搜索...</div>
+            </div>
+
+            <!-- 三栏内容区域 -->
+            <div class="content-panels">
+                <!-- 患者信息面板 -->
+                <div class="panel patient-info">
+                    <h2>患者信息</h2>
+                    <div id="callerResult">
+                        <p style="text-align: center; color: #999; padding: 40px;">请输入手机号码搜索患者信息</p>
+                    </div>
+                </div>
+
+                <!-- 智能体问答面板 -->
+                <div class="panel">
+                    <h2>智能体问答</h2>
+                    <textarea id="ai-question" placeholder="请输入您想咨询的问题..." style="width: 100%; height: 100px; padding: 10px; border: 2px solid #e1e5e9; border-radius: 8px; resize: vertical; margin-bottom: 10px;"></textarea>
+                    <button class="btn" onclick="askAI()" style="width: 100%; margin-bottom: 15px;">获取建议</button>
+                    <div id="ai-loading" class="loading">智能体思考中...</div>
+                    <div id="ai-answer"></div>
+                </div>
+
+                <!-- 对话记录面板 -->
+                <div class="panel">
+                    <h2>📞 对话记录处理</h2>
+                    <div class="conversation-input-section">
+                        <div class="input-group" style="margin-bottom: 15px;">
+                            <label for="caller-phone" style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">来电者电话：</label>
+                            <input type="text" id="caller-phone" placeholder="请输入来电者电话号码..." style="width: 100%; padding: 10px; border: 2px solid #e1e5e9; border-radius: 8px; margin-bottom: 10px;">
+                        </div>
+                        
+                        <div class="input-group" style="margin-bottom: 15px;">
+                            <label for="conversation-text" style="display: block; margin-bottom: 5px; font-weight: bold; color: #333;">对话内容：</label>
+                            <textarea id="conversation-text" placeholder="请输入完整的对话记录内容...&#10;&#10;示例格式：&#10;客服：您好，请问有什么可以帮助您的？&#10;客户：我想咨询一下关于...&#10;客服：好的，关于这个问题..." style="width: 100%; height: 150px; padding: 10px; border: 2px solid #e1e5e9; border-radius: 8px; resize: vertical; margin-bottom: 10px; font-family: monospace; line-height: 1.4;"></textarea>
+                        </div>
+                        
+                        <div class="button-group" style="display: flex; gap: 10px; margin-bottom: 15px;">
+                            <button class="btn" onclick="processConversation()" style="flex: 1; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: all 0.3s ease;">
+                                🤖 智能分析并保存
+                            </button>
+                            <button class="btn-secondary" onclick="clearConversationInput()" style="padding: 12px 20px; background: #f8f9fa; color: #666; border: 1px solid #dee2e6; border-radius: 8px; cursor: pointer; transition: all 0.3s ease;">
+                                🗑️ 清空
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="conversation-processing-loading" class="loading" style="display: none;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                            <div class="spinner"></div>
+                            <span>🤖 智能体正在分析对话内容，提取结构化数据...</span>
+                        </div>
+                    </div>
+                    
+                    <div id="conversation-processing-result" style="display: none;">
+                        <!-- 处理结果将在这里显示 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 历史对话记录 -->
+        <div class="panel" style="margin-bottom: 20px;">
+            <h2>历史对话记录</h2>
+            <div id="call-records">
+                <p style="text-align: center; color: #999; padding: 40px;">暂无对话记录</p>
+            </div>
+        </div>
+
+        <!-- 经验文档管理 -->
+        <div class="panel">
+            <h2>经验文档管理</h2>
+            <div class="file-upload" onclick="document.getElementById('doc-file').click()">
+                <p>📄 点击上传经验文档</p>
+                <p style="font-size: 0.9em; color: #666;">支持 .txt, .doc, .docx, .pdf 格式</p>
+                <input type="file" id="doc-file" style="display: none;" accept=".txt,.doc,.docx,.pdf" onchange="uploadDocument()">
+            </div>
+            <div id="upload-loading" class="loading">正在上传文档...</div>
+            <div id="upload-result"></div>
+            <div id="docs-list">
+                <!-- 文档列表将在这里显示 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 查询来电者信息
+        async function searchCaller() {
+            const phoneNumber = document.getElementById('phoneNumber').value.trim();
+            const resultDiv = document.getElementById('callerResult');
+            
+            if (!phoneNumber) {
+                resultDiv.innerHTML = '<div class="error">请输入电话号码</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="loading">正在查询...</div>';
+            
+            try {
+                const response = await fetch(`/api/caller/${phoneNumber}`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    let html = `
+                        <div class="caller-info">
+                            <h3>来电者信息</h3>
+                            <p><strong>电话：</strong>${data.caller.phone}</p>
+                            <p><strong>姓名：</strong>${data.caller.name || '未设置'}</p>
+                            <p><strong>年龄：</strong>${data.caller.age || '未设置'}</p>
+                            <p><strong>性别：</strong>${data.caller.gender || '未设置'}</p>
+                            <p><strong>地址：</strong>${data.caller.location || '未设置'}</p>
+                            <p><strong>首次记录：</strong>${new Date(data.caller.created_at).toLocaleString()}</p>
+                            <p><strong>最后更新：</strong>${new Date(data.caller.updated_at).toLocaleString()}</p>
+                        </div>
+                    `;
+                    
+                    if (data.call_records && data.call_records.length > 0) {
+                        html += '<h4>历史通话记录：</h4>';
+                        data.call_records.forEach(record => {
+                            html += `
+                                <div class="call-record">
+                                    <p><strong>通话时间：</strong>${new Date(record.call_date).toLocaleString()}</p>
+                                    <p><strong>症状：</strong>${record.symptoms || '无'}</p>
+                                    <p><strong>建议：</strong>${record.suggestion || '无'}</p>
+                                    <p><strong>通话时长：</strong>${record.call_duration || '未记录'} 分钟</p>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        html += '<p style="color: #999;">暂无历史通话记录</p>';
+                    }
+                    
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">查询失败：${error.message}</div>`;
+            }
+        }
+        
+        // 创建新的来电者记录
+        async function createCaller() {
+            const phoneNumber = document.getElementById('phoneNumber').value.trim();
+            const callerName = document.getElementById('callerName').value.trim();
+            const resultDiv = document.getElementById('callerResult');
+            
+            if (!phoneNumber) {
+                resultDiv.innerHTML = '<div class="error">请输入电话号码</div>';
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/caller', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        phone_number: phoneNumber,
+                        name: callerName
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `<div class="success">${data.message}</div>`;
+                    // 创建成功后自动查询信息
+                    setTimeout(() => searchCaller(), 1000);
+                } else {
+                    resultDiv.innerHTML = `<div class="error">${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">创建失败：${error.message}</div>`;
+            }
+        }
+        
+        // 查询智能体
+        async function queryAI() {
+            const content = document.getElementById('queryContent').value.trim();
+            const resultDiv = document.getElementById('aiResult');
+            
+            if (!content) {
+                resultDiv.innerHTML = '<div class="error">请输入咨询内容</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="loading">智能体正在思考...</div>';
+            
+            try {
+                const response = await fetch('/api/query-ai', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        content: content
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h4>智能体建议：</h4>
+                            <p>${JSON.stringify(data.response, null, 2)}</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">查询失败：${error.message}</div>`;
+            }
+        }
+        
+        // 分析对话
+        async function analyzeConversation() {
+            const conversationText = document.getElementById('conversationText').value.trim();
+            const phoneNumber = document.getElementById('recordPhoneNumber').value.trim();
+            const resultDiv = document.getElementById('analysisResult');
+            
+            if (!conversationText || !phoneNumber) {
+                resultDiv.innerHTML = '<div class="error">请输入对话内容和电话号码</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="loading">正在分析对话...</div>';
+            
+            try {
+                const response = await fetch('/api/analyze-conversation', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        conversation_text: conversationText,
+                        phone_number: phoneNumber
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h4>${data.message}</h4>
+                            <p><strong>分析结果：</strong></p>
+                            <pre>${JSON.stringify(data.analysis, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">分析失败：${error.message}</div>`;
+            }
+        }
+        
+        // AI问答功能 - 使用向量化查询
+        async function askAI() {
+            const question = document.getElementById('ai-question').value.trim();
+            const loadingDiv = document.getElementById('ai-loading');
+            const answerDiv = document.getElementById('ai-answer');
+            
+            if (!question) {
+                answerDiv.innerHTML = '<div class="error">请输入您想咨询的问题</div>';
+                return;
+            }
+            
+            // 显示加载状态
+            loadingDiv.style.display = 'block';
+            answerDiv.innerHTML = '';
+            
+            try {
+                console.log('🔍 开始向量化查询:', question);
+                
+                // 第一步：使用向量库搜索相关知识
+                const searchResponse = await fetch('/api/search-knowledge', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        query: question,
+                        limit: 5
+                    })
+                });
+                
+                const searchData = await searchResponse.json();
+                console.log('📚 向量搜索结果:', searchData);
+                
+                // 第二步：将搜索结果和问题一起发送给腾讯智能体
+                const aiResponse = await fetch('/api/query-ai-with-knowledge', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        question: question,
+                        knowledge_results: searchData.results || [],
+                        search_success: searchData.success || false
+                    })
+                });
+                
+                const aiData = await aiResponse.json();
+                
+                if (aiResponse.ok && aiData.success) {
+                    answerDiv.innerHTML = `
+                        <div class="success">
+                            <h4>🤖 智能助手回答：</h4>
+                            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0; border-left: 4px solid #28a745;">
+                                ${aiData.response.replace(/\n/g, '<br>')}
+                            </div>
+                            ${searchData.results && searchData.results.length > 0 ? `
+                                <details style="margin-top: 15px;">
+                                    <summary style="cursor: pointer; color: #667eea; font-weight: 600;">📖 参考知识 (${searchData.results.length}条)</summary>
+                                    <div style="margin-top: 10px;">
+                                        ${searchData.results.map((item, index) => `
+                                            <div style="background: #e3f2fd; padding: 10px; margin: 5px 0; border-radius: 5px; font-size: 0.9em;">
+                                                <strong>${item.title || '知识片段' + (index + 1)}</strong><br>
+                                                ${item.content ? item.content.substring(0, 200) + (item.content.length > 200 ? '...' : '') : ''}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </details>
+                            ` : '<p style="color: #666; font-size: 0.9em; margin-top: 10px;">💡 未找到相关知识，回答基于AI通用知识</p>'}
+                        </div>
+                    `;
+                } else {
+                    answerDiv.innerHTML = `
+                        <div class="error">
+                            <h4>❌ 查询失败</h4>
+                            <p>${aiData.error || '未知错误'}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('AI查询错误:', error);
+                answerDiv.innerHTML = `
+                    <div class="error">
+                        <h4>❌ 网络错误</h4>
+                        <p>请检查网络连接后重试: ${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                loadingDiv.style.display = 'none';
+            }
+        }
+        
+        // 新的对话记录处理功能
+        async function processConversation() {
+            const conversationText = document.getElementById('conversation-text').value.trim();
+            const callerPhone = document.getElementById('caller-phone').value.trim();
+            const loadingDiv = document.getElementById('conversation-processing-loading');
+            const resultDiv = document.getElementById('conversation-processing-result');
+            
+            if (!conversationText) {
+                showConversationResult('error', '请输入对话内容');
+                return;
+            }
+            
+            if (!callerPhone) {
+                showConversationResult('error', '请输入来电者电话号码');
+                return;
+            }
+            
+            // 显示加载状态
+            loadingDiv.style.display = 'block';
+            resultDiv.style.display = 'none';
+            
+            try {
+                console.log('🚀 开始处理对话记录...');
+                
+                // 调用智能体2进行结构化数据处理
+                const response = await fetch('/api/process-conversation-structured', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        conversation_text: conversationText,
+                        caller_phone: callerPhone
+                    })
+                });
+                
+                const data = await response.json();
+                console.log('📊 智能体2处理结果:', data);
+                
+                if (data.success) {
+                    showConversationResult('success', '对话记录处理成功！', data);
+                    
+                    // 清空输入框
+                    document.getElementById('conversation-text').value = '';
+                    document.getElementById('caller-phone').value = '';
+                    
+                    // 刷新历史记录
+                    loadCallRecords();
+                } else {
+                    showConversationResult('error', data.error || '处理失败，请重试');
+                }
+            } catch (error) {
+                console.error('❌ 对话处理错误:', error);
+                showConversationResult('error', `网络错误: ${error.message}`);
+            } finally {
+                loadingDiv.style.display = 'none';
+            }
+        }
+        
+        // 显示对话处理结果
+        function showConversationResult(type, message, data = null) {
+            const resultDiv = document.getElementById('conversation-processing-result');
+            
+            if (type === 'success' && data) {
+                resultDiv.innerHTML = `
+                    <div class="success" style="background: #d4edda; border: 1px solid #c3e6cb; color: #155724; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                        <h4>✅ ${message}</h4>
+                        <div class="structured-data" style="margin-top: 10px;">
+                            <h5>📋 提取的结构化数据：</h5>
+                            <div style="background: #f8f9fa; padding: 10px; border-radius: 5px; margin-top: 5px;">
+                                ${data.structured_data ? `
+                                    <p><strong>主要问题：</strong> ${data.structured_data.main_issue || '未识别'}</p>
+                                    <p><strong>客户情绪：</strong> ${data.structured_data.customer_emotion || '未识别'}</p>
+                                    <p><strong>处理结果：</strong> ${data.structured_data.resolution_status || '未识别'}</p>
+                                    <p><strong>关键词：</strong> ${data.structured_data.keywords ? data.structured_data.keywords.join(', ') : '无'}</p>
+                                    <p><strong>通话时长：</strong> ${data.structured_data.call_duration || '未识别'}</p>
+                                ` : '<p>结构化数据提取中...</p>'}
+                            </div>
+                            ${data.record_id ? `<p style="margin-top: 10px; color: #666;"><strong>记录ID：</strong> ${data.record_id}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'error') {
+                resultDiv.innerHTML = `
+                    <div class="error" style="background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                        <h4>❌ 处理失败</h4>
+                        <p>${message}</p>
+                    </div>
+                `;
+            }
+            
+            resultDiv.style.display = 'block';
+        }
+        
+        // 清空对话输入
+        function clearConversationInput() {
+            document.getElementById('conversation-text').value = '';
+            document.getElementById('caller-phone').value = '';
+            document.getElementById('conversation-processing-result').style.display = 'none';
+        }
+        
+        // 原有的添加对话记录功能（保持兼容性）
+        async function addConversation() {
+            const conversationText = document.getElementById('conversation-text').value.trim();
+            const phoneNumber = document.getElementById('phoneNumber').value.trim();
+            const loadingDiv = document.getElementById('analysis-loading');
+            const resultDiv = document.getElementById('analysis-result');
+            
+            if (!conversationText) {
+                resultDiv.innerHTML = '<div class="error">请输入对话内容</div>';
+                return;
+            }
+            
+            if (!phoneNumber) {
+                resultDiv.innerHTML = '<div class="error">请先搜索患者信息</div>';
+                return;
+            }
+            
+            // 显示加载状态
+            loadingDiv.style.display = 'block';
+            resultDiv.innerHTML = '';
+            
+            try {
+                const response = await fetch('/api/analyze-conversation', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        conversation_text: conversationText,
+                        phone_number: phoneNumber
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h4>✅ 对话分析完成</h4>
+                            <p><strong>症状识别：</strong>${data.analysis.symptoms || '无明显症状'}</p>
+                            <p><strong>建议措施：</strong>${data.analysis.suggestion || '继续观察'}</p>
+                            <p><strong>风险评估：</strong>${data.analysis.risk_level || '低风险'}</p>
+                        </div>
+                    `;
+                    
+                    // 清空输入框
+                    document.getElementById('conversation-text').value = '';
+                    
+                    // 刷新历史记录
+                    loadCallRecords(phoneNumber);
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h4>❌ 分析失败</h4>
+                            <p>${data.error || '未知错误'}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h4>❌ 网络错误</h4>
+                        <p>请检查网络连接后重试: ${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                loadingDiv.style.display = 'none';
+            }
+        }
+        
+        // 加载历史对话记录
+        async function loadCallRecords(phoneNumber) {
+            const recordsDiv = document.getElementById('call-records');
+            
+            try {
+                const response = await fetch(`/api/call-records/${phoneNumber}`);
+                const data = await response.json();
+                
+                if (response.ok && data.success && data.records.length > 0) {
+                    recordsDiv.innerHTML = data.records.map(record => `
+                        <div class="record-item">
+                            <div class="record-date">${new Date(record.call_date).toLocaleString()}</div>
+                            <div class="record-content">
+                                <strong>症状：</strong>${record.symptoms || '无'}<br>
+                                <strong>建议：</strong>${record.suggestion || '无'}<br>
+                                <strong>通话时长：</strong>${record.call_duration || '未记录'} 分钟
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    recordsDiv.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">暂无对话记录</p>';
+                }
+            } catch (error) {
+                recordsDiv.innerHTML = '<p style="text-align: center; color: #dc3545; padding: 40px;">加载记录失败</p>';
+            }
+        }
+        
+        // 上传文档功能
+        async function uploadDocument() {
+            const fileInput = document.getElementById('doc-file');
+            const file = fileInput.files[0];
+            const loadingDiv = document.getElementById('upload-loading');
+            const resultDiv = document.getElementById('upload-result');
+            
+            if (!file) {
+                resultDiv.innerHTML = '<div class="error">请选择文件</div>';
+                return;
+            }
+            
+            // 显示加载状态
+            loadingDiv.style.display = 'block';
+            resultDiv.innerHTML = '';
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('/api/upload-document', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h4>✅ 文档上传成功</h4>
+                            <p>文件名：${file.name}</p>
+                            <p>已处理：${data.chunks_uploaded || 0} 个文本块</p>
+                        </div>
+                    `;
+                    
+                    // 清空文件选择
+                    fileInput.value = '';
+                    
+                    // 刷新文档列表
+                    loadDocumentsList();
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h4>❌ 上传失败</h4>
+                            <p>${data.error || '未知错误'}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h4>❌ 网络错误</h4>
+                        <p>请检查网络连接后重试: ${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                loadingDiv.style.display = 'none';
+            }
+        }
+        
+        // 加载文档列表
+        async function loadDocumentsList() {
+            const docsListDiv = document.getElementById('docs-list');
+            
+            try {
+                const response = await fetch('/api/documents');
+                const data = await response.json();
+                
+                if (response.ok && data.success && data.documents.length > 0) {
+                    docsListDiv.innerHTML = `
+                        <h3>已上传文档 (${data.documents.length})</h3>
+                        ${data.documents.map(doc => `
+                            <div class="doc-item">
+                                <div>
+                                    <strong>${doc.title}</strong><br>
+                                    <small>上传时间: ${new Date(doc.created_at).toLocaleString()}</small>
+                                </div>
+                                <button class="btn" onclick="deleteDocument('${doc.id}')" style="background: #dc3545;">删除</button>
+                            </div>
+                        `).join('')}
+                    `;
+                } else {
+                    docsListDiv.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">暂无上传文档</p>';
+                }
+            } catch (error) {
+                docsListDiv.innerHTML = '<p style="color: #dc3545; text-align: center; padding: 20px;">加载文档列表失败</p>';
+            }
+        }
+        
+        // 删除文档
+        async function deleteDocument(docId) {
+            if (!confirm('确定要删除这个文档吗？')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/documents/${docId}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    // 刷新文档列表
+                    loadDocumentsList();
+                } else {
+                    alert('删除失败: ' + (data.error || '未知错误'));
+                }
+            } catch (error) {
+                alert('删除失败: ' + error.message);
+            }
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDocumentsList();
+        });
+        
+        // 上传知识库
+        async function uploadKnowledge() {
+            const title = document.getElementById('knowledgeTitle').value.trim();
+            const content = document.getElementById('knowledgeContent').value.trim();
+            const category = document.getElementById('knowledgeCategory').value;
+            const tagsInput = document.getElementById('knowledgeTags').value.trim();
+            const tags = tagsInput ? tagsInput.split(',').map(tag => tag.trim()) : [];
+            
+            if (!title || !content) {
+                alert('请填写标题和内容');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/upload-knowledge', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        title: title,
+                        content: content,
+                        category: category,
+                        tags: tags,
+                        source: 'web_interface'
+                    })
+                });
+                
+                const data = await response.json();
+                const resultDiv = document.getElementById('uploadResult');
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h3>上传成功</h3>
+                            <p>${data.message}</p>
+                            <p>已上传 ${data.chunks_uploaded} / ${data.total_chunks} 个文本块</p>
+                        </div>
+                    `;
+                    
+                    // 清空表单
+                    document.getElementById('knowledgeTitle').value = '';
+                    document.getElementById('knowledgeContent').value = '';
+                    document.getElementById('knowledgeTags').value = '';
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h3>上传失败</h3>
+                            <p>${data.error}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('uploadResult').innerHTML = `
+                    <div class="error">
+                        <h3>上传失败</h3>
+                        <p>网络错误: ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // 同步电话号码函数 - 当在患者搜索框输入电话号码时，自动填充到对话记录处理的电话号码框
+        function syncPhoneNumber() {
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            const callerPhoneInput = document.getElementById('caller-phone');
+            if (callerPhoneInput) {
+                callerPhoneInput.value = phoneNumber;
+            }
+        }
+        
+        // 搜索患者时同时加载历史记录
+        const originalSearchCaller = searchCaller;
+        searchCaller = async function() {
+            await originalSearchCaller();
+            const phoneNumber = document.getElementById('phoneNumber').value.trim();
+            if (phoneNumber) {
+                loadCallRecords(phoneNumber);
+            }
+        }
+    </script>
+</body>
+</html>
