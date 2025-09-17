@@ -59,11 +59,10 @@ AA3/
 git clone https://github.com/13731890887/-.git
 cd AA3
 
-# 创建虚拟环境（推荐）
+# 创建虚拟环境 (推荐)
 python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# 或
-venv\Scripts\activate     # Windows
+venv\Scripts\activate  # Windows
+# 或 venv/bin/activate  # Linux/Mac
 
 # 安装依赖
 pip install -r requirements.txt
@@ -74,9 +73,11 @@ pip install -r requirements.txt
 ```bash
 # 复制环境变量模板
 cp .env.example .env
+
+# 编辑 .env 文件，填入您的配置信息：
 ```
 
-编辑 `.env` 文件，填入您的配置信息：
+**`.env` 文件配置内容：**
 
 ```env
 # 🗄️ Supabase数据库配置
@@ -96,7 +97,7 @@ FLASK_ENV=development
 FLASK_HOST=0.0.0.0
 FLASK_PORT=5000
 
-# 🔍 向量数据库配置（可选）
+# 🧠 向量数据库配置 (可选)
 OPENAI_API_KEY=your_openai_api_key
 EMBEDDING_MODEL=text-embedding-ada-002
 ```
@@ -106,115 +107,120 @@ EMBEDDING_MODEL=text-embedding-ada-002
 在Supabase控制台中依次执行：
 
 1. **启用向量扩展**：
-   ```sql
-   CREATE EXTENSION IF NOT EXISTS vector;
-   ```
+```sql
+CREATE EXTENSION IF NOT EXISTS vector;
+```
 
 2. **创建主要数据表**：
-   ```bash
-   # 执行数据库脚本
-   psql -f database_schema.sql
-   psql -f database_vector_schema.sql
-   ```
+```bash
+# 执行数据库初始化脚本
+psql -f database_schema.sql
+psql -f database_vector_schema.sql
+```
 
 ### 4️⃣ 启动应用
 
 ```bash
-# 开发模式启动
+# 启动开发服务器
 python app.py
 
-# 或使用run.py
+# 或使用run.py启动
 python run.py
 ```
 
-访问 `http://localhost:5000` 开始使用！
+访问 http://localhost:5000 开始使用！
 
 ## 🗄️ 数据库架构
 
 ### 核心数据表
 
-| 表名 | 说明 | 主要字段 |
+| 表名 | 功能 | 主要字段 |
 |------|------|----------|
-| **callers** | 患者/来电者信息 | `id`, `phone_number`, `name`, `created_at` |
-| **call_records** | 通话记录 | `id`, `caller_id`, `symptoms_summary`, `advice_summary` |
-| **knowledge_base** | 知识库（可选） | `id`, `title`, `content`, `category`, `embedding` |
+| `callers` | 来电者/患者信息 | `id`, `phone_number`, `name`, `created_at` |
+| `call_records` | 通话记录 | `id`, `caller_id`, `symptoms_summary`, `advice_summary` |
+| `knowledge_base` | 知识库 (可选) | `id`, `title`, `content`, `category`, `embedding` |
 
 ### 详细表结构
 
-#### 📞 来电者信息表 (callers)
 ```sql
+-- 来电者信息表
 CREATE TABLE callers (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id SERIAL PRIMARY KEY,
     phone_number VARCHAR(20) UNIQUE NOT NULL,
     name VARCHAR(100),
-    created_at TIMESTAMP DEFAULT NOW(),
-    updated_at TIMESTAMP DEFAULT NOW()
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-```
 
-#### 📋 通话记录表 (call_records)
-```sql
+-- 通话记录表
 CREATE TABLE call_records (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    caller_id UUID REFERENCES callers(id),
-    call_date DATE DEFAULT CURRENT_DATE,
+    id SERIAL PRIMARY KEY,
+    caller_id INTEGER REFERENCES callers(id),
     symptoms_summary TEXT,
     advice_summary TEXT,
-    full_record_text TEXT,
-    created_at TIMESTAMP DEFAULT NOW()
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 知识库表 (向量搜索)
+CREATE TABLE knowledge_base (
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    content TEXT NOT NULL,
+    category VARCHAR(50),
+    embedding vector(1536),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 ```
 
-## 🔌 API接口文档
+## 📡 API接口文档
 
-### 👤 来电者管理
-| 方法 | 路径 | 说明 | 参数 |
+### 来电者管理
+
+| 接口 | 方法 | 功能 | 参数 |
 |------|------|------|------|
-| `GET` | `/api/caller/<phone>` | 获取来电者信息 | `phone`: 电话号码 |
-| `POST` | `/api/caller` | 创建/更新来电者 | `phone`, `name` |
+| `/api/caller/<phone>` | GET | 查询来电者信息 | `phone`: 电话号码 |
+| `/api/caller` | POST | 创建来电者记录 | `phone`, `name` |
 
-### 🤖 智能体服务
-| 方法 | 路径 | 说明 | 参数 |
+### 智能体服务
+
+| 接口 | 方法 | 功能 | 参数 |
 |------|------|------|------|
-| `POST` | `/api/query-ai` | AI智能问答 | `question`, `caller_id` |
-| `POST` | `/api/analyze-conversation` | 对话分析 | `conversation_text` |
+| `/api/ai/query` | POST | 智能问答 | `message`, `caller_id` |
+| `/api/ai/analysis` | POST | 对话分析 | `conversation_data` |
 
-### 📚 知识库管理
-| 方法 | 路径 | 说明 | 参数 |
+### 知识库管理
+
+| 接口 | 方法 | 功能 | 参数 |
 |------|------|------|------|
-| `POST` | `/api/upload-knowledge` | 上传知识 | `title`, `content`, `category` |
-| `POST` | `/api/search-knowledge` | 搜索知识 | `query`, `limit` |
+| `/api/knowledge/search` | POST | 向量搜索 | `query`, `limit` |
+| `/api/knowledge/add` | POST | 添加知识 | `title`, `content`, `category` |
 
-### 🔍 系统监控
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `GET` | `/api/health` | 健康检查 |
+### 系统监控
+
+| 接口 | 方法 | 功能 | 说明 |
+|------|------|------|------|
+| `/api/health` | GET | 健康检查 | 返回系统状态 |
+| `/api/stats` | GET | 统计信息 | 返回使用统计 |
 
 ## 📖 使用指南
 
-### 🔍 来电者信息查询
-1. 在主界面输入手机号码
-2. 系统自动查询并显示：
-   - 来电者基本信息
-   - 历史通话记录
-   - 症状和建议摘要
+### 1. 来电者信息查询
+1. 在主界面输入来电者电话号码
+2. 系统自动查询并显示历史记录
+3. 支持语义搜索和智能推荐
 
-### 💬 智能体咨询
-1. 在对话框中输入心理健康相关问题
-2. 点击"获取AI建议"按钮
-3. 系统返回专业的心理健康建议
-4. 可保存对话记录供后续参考
+### 2. 智能体咨询
+1. 在对话框中输入问题或症状描述
+2. 智能体提供专业的心理健康建议
+3. 系统自动记录对话内容
 
-### 📊 对话记录分析
-1. 上传完整的对话文本
-2. AI自动分析并提取：
-   - 关键症状信息
-   - 情绪状态评估
-   - 专业建议总结
+### 3. 对话记录分析
+1. 查看完整的历史对话记录
+2. 智能分析患者情绪和症状变化
+3. 生成专业的咨询报告
 
-### 📚 知识库管理（可选功能）
-1. 上传心理健康专业文档
-2. 系统自动分类和向量化
+### 4. 知识库管理
+1. 上传心理健康相关文档
+2. 自动分类和向量化处理
 3. 支持语义搜索和智能推荐
 
 ## 🚀 部署指南
@@ -349,16 +355,3 @@ curl http://localhost:5000/api/health
 <div align="center">
   <strong>💚 用心理健康技术，温暖每一个心灵 💚</strong>
 </div>
-
-如遇到问题，请检查：
-1. 环境变量配置
-2. 依赖包版本
-3. 数据库表结构
-4. API接口响应
-
-## 更新日志
-
-- v1.0.0 - 初始版本，包含基础功能
-- 支持来电者管理、智能体咨询、对话分析、知识库上传#   - 
- 
- 
